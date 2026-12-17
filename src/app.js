@@ -408,9 +408,19 @@ function rotate(d) {
 function fit() { S.z.fit = true; layout(); showZoomBadge(); }
 
 // lăn chuột trên video = zoom ngay tại vị trí con chuột
+// Ctrl + lăn chuột trên video = tua từng frame (1 nấc = 1 frame); lăn thường = zoom
+let wheelStepAcc = 0;
 stage.addEventListener('wheel', e => {
   if (!S.ready || e.target.closest('.busy')) return;
   e.preventDefault();
+  if (e.ctrlKey) {
+    const d = e.deltaMode === 1 ? e.deltaY * 100 : e.deltaY || e.deltaX;
+    // chuột thường: mỗi nấc ≈ 100 → 1 frame; touchpad (bước nhỏ) được cộng dồn cho đủ 1 nấc
+    if (Math.abs(d) >= 40) { wheelStepAcc = 0; step(d > 0 ? 1 : -1); return; }
+    wheelStepAcc += d;
+    if (Math.abs(wheelStepAcc) >= 100) { step(wheelStepAcc > 0 ? 1 : -1); wheelStepAcc = 0; }
+    return;
+  }
   const r = stage.getBoundingClientRect();
   const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
   zoomAt(Math.exp(-d * 0.0018), e.clientX - r.left, e.clientY - r.top);
@@ -530,9 +540,10 @@ function refreshTitles() {
   $('emptyKeys').innerHTML = [['playPause'], ['prevFrame', 'nextFrame'], ['prev10', 'next10'], ['markIn', 'markOut'], ['fit']]
     .map(g => `<span>${g.map(kb).join(' &nbsp;')}</span><span>${g.map(a => LABEL[a]).join(' / ')}</span>`).join('') +
     `<span>Lăn chuột</span><span>Zoom tại con chuột · kéo chuột để di chuyển</span>` +
+    `<span><kbd>Ctrl</kbd>+lăn chuột</span><span>Tua lùi / tới từng frame</span>` +
     `<span>Click / double-click</span><span>Phát–dừng / toàn màn hình</span>`;
   const p = (keymap.prevFrame || [])[0], n = (keymap.nextFrame || [])[0];
-  $('hint').textContent = `${p ? comboLabel(p) : ''} ${n ? comboLabel(n) : ''} từng frame · Shift: 10 frame · ${comboLabel((keymap.markIn || ['I'])[0])}/${comboLabel((keymap.markOut || ['O'])[0])}: đánh dấu đoạn lặp · Lăn chuột: zoom · Kéo: di chuyển · Click: phát/dừng · Double-click: toàn màn hình · Giữ trái / Ctrl + click phải: cửa sổ vừa video`;
+  $('hint').textContent = `${p ? comboLabel(p) : ''} ${n ? comboLabel(n) : ''} từng frame · Shift: 10 frame · ${comboLabel((keymap.markIn || ['I'])[0])}/${comboLabel((keymap.markOut || ['O'])[0])}: đánh dấu đoạn lặp · Lăn chuột: zoom · Ctrl+lăn: tua từng frame · Kéo: di chuyển · Click: phát/dừng · Double-click: toàn màn hình · Giữ trái / Ctrl + click phải: cửa sổ vừa video`;
 }
 
 /* ================= Bàn phím ================= */
