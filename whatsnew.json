@@ -1,9 +1,9 @@
 {
-  "version": "1.5.3",
-  "date": "2026-11-28",
-  "new": [],
-  "improved": [
-    "Cài đặt gọn hơn: danh sách phím tắt gom vào nút “Phím tắt”, mở ra bảng riêng"
+  "version": "1.6.0",
+  "date": "2026-12-17",
+  "new": [
+    "Ctrl + lăn chuột trên video để tua từng frame: mỗi nấc lăn = 1 frame (lăn lên lùi, lăn xuống tới)"
   ],
+  "improved": [],
   "fixed": []
 }
