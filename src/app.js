@@ -440,12 +440,36 @@ let skipMenu = false;
 function chordFit() { skipMenu = true; if (pan) pan.cancel = true; fitWindow(); }
 // đang giữ chuột trái mà bấm thêm chuột phải: trình duyệt báo bằng pointermove (button = 2)
 stage.addEventListener('pointermove', e => { if (e.button === 2 && (e.buttons & 3) === 3) chordFit(); });
+/* Ctrl + kéo chuột trái qua lại = tua tới / lui.
+   Kéo hết chiều ngang khung = hết video; có đoạn đánh dấu thì = hết đoạn (tua chậm, mịn hơn, không ra ngoài đoạn).
+   Giữ thêm Shift = siêu chậm: 10 px = 1 frame. */
+let jog = null;
+function jogSpan() { return S.range ? S.range.b - S.range.a + 1 : S.frames; }
 stage.addEventListener('pointerdown', e => {
   if (!S.ready || (e.button !== 0 && e.button !== 1)) return;
   if (e.target.closest('.busy')) return;
   e.preventDefault();
   stage.setPointerCapture(e.pointerId);
+  if (e.button === 0 && e.ctrlKey) {
+    const wasPlaying = !video.paused;
+    if (wasPlaying) pause();
+    let f0 = curFrame();
+    if (S.range) f0 = clamp(f0, S.range.a, S.range.b);
+    jog = { x0: e.clientX, f0, wasPlaying, last: f0, shift: e.shiftKey };
+    document.body.classList.add('jogging');
+    return;
+  }
   pan = { x: e.clientX, y: e.clientY, ox: S.z.x, oy: S.z.y, moved: false };
+});
+stage.addEventListener('pointermove', e => {
+  if (!jog) return;
+  const dx = e.clientX - jog.x0;
+  const fpp = e.shiftKey ? 0.1 : jogSpan() / Math.max(200, stage.clientWidth);   // frame / pixel
+  let f = Math.round(jog.f0 + dx * fpp);
+  f = S.range ? clamp(f, S.range.a, S.range.b) : clamp(f, 0, S.frames - 1);
+  // đổi chế độ Shift giữa chừng: lấy vị trí hiện tại làm mốc mới để không bị nhảy
+  if (jog.shift !== e.shiftKey) { jog.shift = e.shiftKey; jog.x0 = e.clientX; jog.f0 = jog.last; return; }
+  if (f !== jog.last) { jog.last = f; seekFrame(f); }
 });
 stage.addEventListener('pointermove', e => {
   if (!pan || pan.cancel) return;   // sau khi co cửa sổ: bỏ kéo (cửa sổ dời chỗ làm con trỏ 'di chuyển' giả)
@@ -459,13 +483,23 @@ stage.addEventListener('pointermove', e => {
 const endPan = () => { pan = null; stage.classList.remove('panning'); };
 // click (không kéo) = phát / dừng; double-click = 2 lần click (trạng thái phát giữ nguyên) + toàn màn hình
 stage.addEventListener('pointerup', e => {
+  if (jog) {
+    const w = jog.wasPlaying; jog = null; document.body.classList.remove('jogging');
+    if (w) play();
+    return;
+  }
   const click = pan && !pan.moved && !pan.cancel && e.button === 0;
   const midClick = pan && !pan.moved && e.button === 1;   // click chuột giữa = zoom vừa khung
   if (midClick) { endPan(); fit(); return; }
   endPan();
   if (click) togglePlay();
 });
-stage.addEventListener('pointercancel', endPan);
+stage.addEventListener('pointercancel', () => { endPan(); jog = null; document.body.classList.remove('jogging'); });
+// con trỏ đổi thành mũi tên ngang khi giữ Ctrl trên video (báo hiệu có thể kéo để tua)
+const setCtrlHeld = v => document.body.classList.toggle('ctrl-held', v);
+document.addEventListener('keydown', e => { if (e.key === 'Control') setCtrlHeld(true); });
+document.addEventListener('keyup', e => { if (e.key === 'Control') setCtrlHeld(false); });
+window.addEventListener('blur', () => setCtrlHeld(false));
 stage.addEventListener('dblclick', e => { if (S.ready && !e.target.closest('.busy')) toggleFullscreen(); });
 new ResizeObserver(() => { if (S.ready) { if (S.z.fit) layout(); updateTicks(); } }).observe(stage);
 new ResizeObserver(() => { if (S.ready) updateTicks(); }).observe(tl);
@@ -541,9 +575,10 @@ function refreshTitles() {
     .map(g => `<span>${g.map(kb).join(' &nbsp;')}</span><span>${g.map(a => LABEL[a]).join(' / ')}</span>`).join('') +
     `<span>Lăn chuột</span><span>Zoom tại con chuột · kéo chuột để di chuyển</span>` +
     `<span><kbd>Ctrl</kbd>+lăn chuột</span><span>Tua lùi / tới từng frame</span>` +
+    `<span><kbd>Ctrl</kbd>+kéo chuột</span><span>Tua tới / lui (thêm <kbd>Shift</kbd>: chậm)</span>` +
     `<span>Click / double-click</span><span>Phát–dừng / toàn màn hình</span>`;
   const p = (keymap.prevFrame || [])[0], n = (keymap.nextFrame || [])[0];
-  $('hint').textContent = `${p ? comboLabel(p) : ''} ${n ? comboLabel(n) : ''} từng frame · Shift: 10 frame · ${comboLabel((keymap.markIn || ['I'])[0])}/${comboLabel((keymap.markOut || ['O'])[0])}: đánh dấu đoạn lặp · Lăn chuột: zoom · Ctrl+lăn: tua từng frame · Kéo: di chuyển · Click: phát/dừng · Double-click: toàn màn hình · Giữ trái / Ctrl + click phải: cửa sổ vừa video`;
+  $('hint').textContent = `${p ? comboLabel(p) : ''} ${n ? comboLabel(n) : ''} từng frame · Shift: 10 frame · ${comboLabel((keymap.markIn || ['I'])[0])}/${comboLabel((keymap.markOut || ['O'])[0])}: đánh dấu đoạn lặp · Lăn chuột: zoom · Ctrl+lăn: tua từng frame · Ctrl+kéo: tua (thêm Shift: chậm) · Kéo: di chuyển · Click: phát/dừng · Double-click: toàn màn hình · Giữ trái / Ctrl + click phải: cửa sổ vừa video`;
 }
 
 /* ================= Bàn phím ================= */
