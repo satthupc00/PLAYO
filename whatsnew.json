@@ -1,9 +1,13 @@
 {
-  "version": "1.6.0",
-  "date": "2026-12-17",
+  "version": "1.7.0",
+  "date": "2026-12-18",
   "new": [
-    "Ctrl + lăn chuột trên video để tua từng frame: mỗi nấc lăn = 1 frame (lăn lên lùi, lăn xuống tới)"
+    "Ctrl + kéo chuột trái qua lại trên video để tua tới / lui: kéo hết chiều ngang khung = hết video",
+    "Đã đánh dấu đoạn thì Ctrl + kéo chỉ tua trong đoạn đó, chậm và mịn hơn theo độ dài đoạn",
+    "Giữ thêm Shift khi kéo (Ctrl + Shift + kéo) để tua siêu chậm: 10 px = 1 frame"
   ],
-  "improved": [],
+  "improved": [
+    "Giữ Ctrl trên video, con trỏ đổi thành mũi tên ngang để báo có thể kéo tua"
+  ],
   "fixed": []
 }
