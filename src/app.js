@@ -501,6 +501,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Control') setCtrlHeld
 document.addEventListener('keyup', e => { if (e.key === 'Control') setCtrlHeld(false); });
 window.addEventListener('blur', () => setCtrlHeld(false));
 stage.addEventListener('dblclick', e => { if (S.ready && !e.target.closest('.busy')) toggleFullscreen(); });
+/* Cửa sổ nhỏ (tối thiểu 255×255): chế độ gọn chỉ còn thanh timeline, thanh tiêu đề mỏng, ẩn chữ phụ */
+let compactNow = null;
+function updateCompact() {
+  const c = innerWidth < 860 || innerHeight < 420, t = innerWidth < 560;
+  document.body.classList.toggle('compact', c);
+  document.body.classList.toggle('tiny', t);
+  if (c !== compactNow) { compactNow = c; if (api.setCompact) api.setCompact(c); }
+}
+window.addEventListener('resize', updateCompact);
+updateCompact();
 new ResizeObserver(() => { if (S.ready) { if (S.z.fit) layout(); updateTicks(); } }).observe(stage);
 new ResizeObserver(() => { if (S.ready) updateTicks(); }).observe(tl);
 
@@ -708,7 +718,8 @@ function renderKeymap() {
   box.innerHTML = '';
   // 2 cột: đọc hết cột trái rồi sang cột phải
   const half = Math.ceil(ACTIONS.length / 2), order = [];
-  for (let i = 0; i < half; i++) { order.push(ACTIONS[i]); if (ACTIONS[half + i]) order.push(ACTIONS[half + i]); }
+  if (innerWidth <= 700) order.push(...ACTIONS);   // cửa sổ hẹp: 1 cột, giữ đúng thứ tự
+  else for (let i = 0; i < half; i++) { order.push(ACTIONS[i]); if (ACTIONS[half + i]) order.push(ACTIONS[half + i]); }
   for (const [act, label] of order) {
     const l = document.createElement('div'); l.className = 'lbl'; l.textContent = label; l.title = label; box.appendChild(l);
     for (let i = 0; i < 2; i++) {

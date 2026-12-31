@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('api', {
   showInFolder: f => ipcRenderer.invoke('show-in-folder', f),
   toggleFullscreen: () => ipcRenderer.invoke('toggle-fullscreen'),
   exitFullscreen: () => ipcRenderer.invoke('exit-fullscreen'),
+  setCompact: v => ipcRenderer.send('compact', v),
   setTitle: t => ipcRenderer.send('set-title', t),
   clearCache: () => ipcRenderer.invoke('clear-cache'),
   checkUpdate: () => ipcRenderer.invoke('update-check'),
