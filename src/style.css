@@ -214,6 +214,33 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.4);box-shadow:0
 
 /* cửa sổ hẹp (vd sau khi co vừa video nhỏ): ẩn bớt control phụ, vẫn dùng được bằng phím tắt */
 /* cửa sổ hẹp: chỉ rút gọn chữ, luôn giữ nút đánh dấu đoạn, lặp và âm lượng (cửa sổ có kích thước tối thiểu) */
+/* Chế độ gọn (cửa sổ hẹp < 860 hoặc thấp < 420): chỉ còn thanh timeline */
+.compact .row,.compact .status{display:none}
+.compact .ctrl{padding:2px 10px 4px}
+.compact .top{min-height:34px;padding:2px 8px;gap:8px}
+.electron.compact .top,.electron .compact .top{padding-right:144px}
+.compact .brand-icon{width:24px;height:24px}
+.compact .brand-name{font-size:14px;line-height:24px}
+.compact .ibtn{width:26px;height:26px}
+.compact .toast{bottom:56px}
+.compact .empty .drop{padding:14px 16px}
+.compact .empty .keys,.compact .empty .formats{display:none}
+.compact .empty h3{font-size:16px}
+.compact .osd,.compact .zoom-badge{top:6px;font-size:11px;padding:2px 6px}
+.compact .osd{left:6px}.compact .zoom-badge{right:6px}
+/* rất hẹp (< 560): bỏ tên app, chỉ còn logo + tên file */
+.tiny .brand-name{display:none}
+.tiny .file-info b{font-size:12px}
+@media (max-width: 700px){
+  .keys-modal .keymap{grid-template-columns:minmax(70px,1fr) auto auto;gap:4px 4px}
+  .keys-modal .kslot{min-width:0;width:auto;max-width:96px;padding:0 6px;font-size:11px}
+  .keys-modal .lbl{font-size:12px}
+  .keys-modal .keymap .lbl:nth-child(6n+4){padding-left:0;border-left:0}
+  .set-row{flex-wrap:wrap}
+  .row-btns{flex-wrap:wrap}
+  .modal-b{overflow-x:hidden;padding:4px 12px 14px}
+  .modal-h{padding:8px 8px 8px 12px}
+}
 @media (max-width: 1000px){ .tc span{display:none} }
 @media (max-width: 900px){ .status #hint{display:none} .status{justify-content:flex-end} }
 

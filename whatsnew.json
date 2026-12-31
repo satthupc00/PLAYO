@@ -1,13 +1,11 @@
 {
-  "version": "1.7.0",
-  "date": "2026-12-18",
+  "version": "1.8.0",
+  "date": "2026-12-31",
   "new": [
-    "Ctrl + kéo chuột trái qua lại trên video để tua tới / lui: kéo hết chiều ngang khung = hết video",
-    "Đã đánh dấu đoạn thì Ctrl + kéo chỉ tua trong đoạn đó, chậm và mịn hơn theo độ dài đoạn",
-    "Giữ thêm Shift khi kéo (Ctrl + Shift + kéo) để tua siêu chậm: 10 px = 1 frame"
+    "Cửa sổ thu nhỏ được tới 255 × 255: khi nhỏ chỉ còn thanh timeline, thanh tiêu đề mỏng lại để dành chỗ cho video (phím tắt vẫn dùng được)"
   ],
   "improved": [
-    "Giữ Ctrl trên video, con trỏ đổi thành mũi tên ngang để báo có thể kéo tua"
+    "Co cửa sổ vừa khít video giờ co được cả với video nhỏ"
   ],
   "fixed": []
 }

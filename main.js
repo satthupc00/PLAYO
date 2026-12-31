@@ -39,7 +39,7 @@ function createWindow(file, offset = 0) {
   const win = new BrowserWindow({
     width: b.width || 1180, height: b.height || 760,
     x: b.x != null ? b.x + offset : undefined, y: b.y != null ? b.y + offset : undefined,
-    minWidth: 860, minHeight: 480,
+    minWidth: 255, minHeight: 255,
     title: 'M PlayO', backgroundColor: '#1F2126',
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#1F2126', symbolColor: '#FFFFFF', height: 58 },
@@ -277,6 +277,11 @@ ipcMain.handle('toggle-fullscreen', e => {
   return w.isFullScreen();
 });
 ipcMain.handle('exit-fullscreen', e => { BrowserWindow.fromWebContents(e.sender).setFullScreen(false); });
+// cửa sổ nhỏ (chế độ gọn): thanh tiêu đề mỏng lại, 3 nút Windows cũng thấp theo
+ipcMain.on('compact', (e, v) => {
+  const w = BrowserWindow.fromWebContents(e.sender);
+  try { if (w && w.setTitleBarOverlay) w.setTitleBarOverlay({ color: '#1F2126', symbolColor: '#FFFFFF', height: v ? 34 : 58 }); } catch {}
+});
 ipcMain.on('set-title', (e, t) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setTitle(t); });
 // Co cửa sổ vừa khít video: sw/sh = kích thước video đang hiển thị, cw/ch = phần giao diện ngoài vùng video
 ipcMain.handle('fit-window', (e, { sw, sh, cw, ch }) => {
