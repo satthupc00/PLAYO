@@ -18,7 +18,6 @@ contextBridge.exposeInMainWorld('api', {
   checkUpdate: () => ipcRenderer.invoke('update-check'),
   updateState: () => ipcRenderer.invoke('update-state'),
   downloadUpdate: () => ipcRenderer.invoke('update-download'),
-  whatsNew: () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'whatsnew.json'), 'utf8')); } catch { return null; } },
   assocStatus: () => ipcRenderer.invoke('assoc-status'),
   setDefaultApp: () => ipcRenderer.invoke('assoc-set-default'),
   fitWindow: v => ipcRenderer.invoke('fit-window', v),

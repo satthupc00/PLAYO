@@ -773,22 +773,6 @@ function saveKeys() { store.set('keys', keymap); refreshTitles(); }
 $('btnResetKeys').addEventListener('click', () => { keymap = JSON.parse(JSON.stringify(DEFAULT_KEYS)); saveKeys(); renderKeymap(); toast('Đã khôi phục phím tắt mặc định'); });
 $('btnClearCache').addEventListener('click', async () => { const n = await api.clearCache(); toast(n ? `Đã xoá ${n} file tạm` : 'Bộ nhớ tạm đang trống'); });
 
-$('btnWhatsNew').addEventListener('click', () => {
-  const w = api.whatsNew();
-  const body = $('newsBody');
-  if (!w) { body.innerHTML = '<p class="muted">Chưa có thông tin.</p>'; }
-  else {
-    const d = (w.date || '').split('-').reverse().join('/');
-    let h = `<div class="news-ver">v${esc(w.version)}${d ? ' · ' + esc(d) : ''}</div>`;
-    for (const [k, t] of [['new', 'Mới'], ['improved', 'Cải thiện'], ['fixed', 'Sửa lỗi']])
-      if (w[k] && w[k].length) h += `<div class="news-grp ${k}">${t}</div><ul>${w[k].map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    if (upd.state === 'available') h += `<p style="margin-top:14px">Có bản mới <b>v${esc(upd.version)}</b> <button type="button" class="primary" id="newsUpd">Cập nhật</button></p>`;
-    body.innerHTML = h;
-    const nb = $('newsUpd'); if (nb) nb.addEventListener('click', () => api.downloadUpdate());
-  }
-  openModal('newsModal');
-});
-
 /* ================= Cập nhật ================= */
 let upd = { state: 'idle' }, userAsked = false;
 function renderUpd(s) {
@@ -854,5 +838,4 @@ refreshTitles();
   if (init.file) openFile(init.file);
   renderUpd(await api.updateState());
   if (init.packaged) setTimeout(refreshAssoc, 5000);
-  if (init.packaged) setTimeout(() => api.checkUpdate(), 2500);
 })();

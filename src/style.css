@@ -183,9 +183,6 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.4);box-shadow:0
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .row-btns{display:flex;gap:8px;margin-top:8px}
 .set-row .row-btns{margin-top:0}
-.news-ver{color:var(--muted);margin:10px 0 4px}
-.news-grp{font-weight:700;margin:12px 0 4px}
-.news-grp.new{color:#3DDC8A}.news-grp.improved{color:#5FB2FF}.news-grp.fixed{color:var(--warn)}
 .modal-b ul{margin:0;padding-left:18px}.modal-b li{margin:3px 0}
 
 /* app mặc định */
